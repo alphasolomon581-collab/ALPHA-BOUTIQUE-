@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alpha Vogue | Premium Apparel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { obsidian: '#0a0a0a', charcoal: '#171717', gold: '#d4af37' },
+                    fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Hide scrollbar for clean UI */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+</head>
+<body class="bg-obsidian text-gray-200 font-sans antialiased selection:bg-gold selection:text-black">
+
+    <nav class="fixed w-full z-50 bg-obsidian/80 backdrop-blur-lg border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex flex-col">
+                <span class="text-2xl font-serif text-white tracking-widest uppercase">Alpha Vogue</span>
+                <span class="text-[9px] tracking-[0.2em] text-gold uppercase">Premium Collection</span>
+            </div>
+            <button onclick="toggleCart()" class="relative p-2 text-white hover:text-gold transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                <span id="cart-badge" class="absolute top-0 right-0 bg-gold text-black text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full shadow-lg">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <header class="relative pt-24 pb-12 lg:pt-32 lg:pb-24 px-4 overflow-hidden border-b border-white/5">
+        <div class="absolute inset-0 z-0 opacity-40">
+            <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2000&auto=format&fit=crop" alt="Fashion Hero" class="w-full h-full object-cover filter grayscale">
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/80 to-transparent"></div>
+        </div>
+        <div class="relative z-10 max-w-7xl mx-auto text-center mt-10">
+            <h1 class="text-5xl md:text-7xl font-serif text-white mb-4 tracking-tight">Redefine <span class="italic text-gold">Streetwear.</span></h1>
+            <p class="text-sm md:text-base text-gray-400 max-w-xl mx-auto mb-8 font-light tracking-wide">Curated garments crafted for the modern aesthetic. Order instantly via secure WhatsApp fulfillment.</p>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-12">
+        
+        <div class="flex overflow-x-auto gap-4 mb-10 pb-4 border-b border-white/10 no-scrollbar">
+            <button onclick="filterCategory('All')" class="filter-btn active-filter px-6 py-2 rounded-full border border-white/20 text-xs uppercase tracking-widest hover:border-gold hover:text-gold transition-all whitespace-nowrap bg-white/5 text-white">All Collection</button>
+            <button onclick="filterCategory('Menswear')" class="filter-btn px-6 py-2 rounded-full border border-white/20 text-xs uppercase tracking-widest hover:border-gold hover:text-gold transition-all whitespace-nowrap text-gray-400">Menswear</button>
+            <button onclick="filterCategory('Womenswear')" class="filter-btn px-6 py-2 rounded-full border border-white/20 text-xs uppercase tracking-widest hover:border-gold hover:text-gold transition-all whitespace-nowrap text-gray-400">Womenswear</button>
+            <button onclick="filterCategory('Outerwear')" class="filter-btn px-6 py-2 rounded-full border border-white/20 text-xs uppercase tracking-widest hover:border-gold hover:text-gold transition-all whitespace-nowrap text-gray-400">Outerwear</button>
+        </div>
+
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            </div>
+    </main>
+
+    <div id="cart-overlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300">
+        <div id="cart-panel" class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-charcoal border-l border-white/10 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+            <div class="flex justify-between items-center p-6 border-b border-white/10">
+                <h2 class="text-xl font-serif text-white tracking-widest uppercase">Shopping Bag</h2>
+                <button onclick="toggleCart()" class="text-gray-400 hover:text-white p-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-6">
+                </div>
+
+            <div class="p-6 border-t border-white/10 bg-obsidian">
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-gray-400 text-sm uppercase tracking-widest">Subtotal</span>
+                    <span id="cart-total" class="text-2xl font-serif text-gold">₵ 0</span>
+                </div>
+                <button onclick="checkoutToWhatsApp()" class="w-full bg-gold hover:bg-yellow-600 text-black font-bold uppercase tracking-[0.2em] py-4 rounded transition-colors text-xs flex justify-center items-center gap-2">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                    Order via WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // High-End Product Database
+        const products = [
+            { id: 'v1', name: 'Onyx Heavyweight Hoodie', category: 'Menswear', price: 250, img: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?q=80&w=800&auto=format&fit=crop' },
+            { id: 'v2', name: 'Silk Draped Trench', category: 'Outerwear', price: 420, img: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?q=80&w=800&auto=format&fit=crop' },
+            { id: 'v3', name: 'Alabaster Knit Sweater', category: 'Womenswear', price: 180, img: 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?q=80&w=800&auto=format&fit=crop' },
+            { id: 'v4', name: 'Midnight Cargo Trousers', category: 'Menswear', price: 210, img: 'https://images.unsplash.com/photo-1516826957135-700ede19c6ce?q=80&w=800&auto=format&fit=crop' },
+            { id: 'v5', name: 'Velvet Evening Blazer', category: 'Womenswear', price: 350, img: 'https://images.unsplash.com/photo-1539533113208-f6df8cc8b543?q=80&w=800&auto=format&fit=crop' },
+            { id: 'v6', name: 'Monochrome Puffer Jacket', category: 'Outerwear', price: 500, img: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?q=80&w=800&auto=format&fit=crop' },
+        ];
+
+        let cart = [];
+        const WHATSAPP_NUMBER = '233558307523';
+
+        function renderProducts(category = 'All') {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+            
+            const filtered = category === 'All' ? products : products.filter(p => p.category === category);
+            
+            filtered.forEach(product => {
+                grid.innerHTML += `
+                    <div class="group fade-in bg-charcoal rounded-xl overflow-hidden border border-white/5 hover:border-gold/50 transition-all duration-500">
+                        <div class="aspect-[3/4] relative overflow-hidden bg-black">
+                            <img src="${product.img}" alt="${product.name}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 opacity-80 group-hover:opacity-100">
+                            <div class="absolute top-3 left-3 bg-obsidian/80 backdrop-blur text-[9px] uppercase tracking-widest text-gold px-2 py-1 rounded">
+                                ${product.category}
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-sm font-medium text-white mb-1 truncate">${product.name}</h3>
+                            <p class="text-gold font-serif text-lg mb-4">₵ ${product.price}</p>
+                            
+                            <div class="mb-4">
+                                <span class="text-[10px] uppercase text-gray-500 tracking-wider mb-2 block">Select Size</span>
+                                <div class="flex gap-2" id="sizes-${product.id}">
+                                    <button onclick="selectSize('${product.id}', 'S', this)" class="size-btn w-8 h-8 rounded-full border border-white/20 text-xs text-gray-400 hover:border-gold hover:text-gold transition-colors">S</button>
+                                    <button onclick="selectSize('${product.id}', 'M', this)" class="size-btn w-8 h-8 rounded-full border border-white/20 text-xs text-gray-400 hover:border-gold hover:text-gold transition-colors">M</button>
+                                    <button onclick="selectSize('${product.id}', 'L', this)" class="size-btn w-8 h-8 rounded-full border border-white/20 text-xs text-gray-400 hover:border-gold hover:text-gold transition-colors">L</button>
+                                    <button onclick="selectSize('${product.id}', 'XL', this)" class="size-btn w-8 h-8 rounded-full border border-white/20 text-xs text-gray-400 hover:border-gold hover:text-gold transition-colors">XL</button>
+                                </div>
+                                <input type="hidden" id="selected-size-${product.id}" value="">
+                            </div>
+
+                            <button onclick="addToCart('${product.id}')" class="w-full bg-white/5 hover:bg-gold hover:text-black border border-white/10 text-white text-xs uppercase tracking-widest py-3 rounded transition-all">
+                                Add to Bag
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Handle Size Selection Styling
+        function selectSize(productId, size, btnElement) {
+            document.getElementById(`selected-size-${productId}`).value = size;
+            
+            // Reset styles for this product's size buttons
+            const container = document.getElementById(`sizes-${productId}`);
+            const buttons = container.querySelectorAll('.size-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-gold', 'text-black', 'border-gold');
+                btn.classList.add('text-gray-400', 'border-white/20');
+            });
+
+            // Highlight selected
+            btnElement.classList.remove('text-gray-400', 'border-white/20');
+            btnElement.classList.add('bg-gold', 'text-black', 'border-gold');
+        }
+
+        // Filter Logic
+        function filterCategory(category) {
+            const btns = document.querySelectorAll('.filter-btn');
+            btns.forEach(btn => {
+                btn.classList.remove('bg-white/5', 'text-white');
+                btn.classList.add('text-gray-400');
+            });
+            event.target.classList.remove('text-gray-400');
+            event.target.classList.add('bg-white/5', 'text-white');
+            renderProducts(category);
+        }
+
+        // Cart Logic
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const sizeInput = document.getElementById(`selected-size-${productId}`).value;
+            
+            if (!sizeInput) {
+                alert("Please select a size before adding to bag.");
+                return;
+            }
+
+            const cartId = `${productId}-${sizeInput}`;
+            const existing = cart.find(item => item.cartId === cartId);
+
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ ...product, cartId, size: sizeInput, qty: 1 });
+            }
+            
+            updateCartUI();
+            
+            // Open cart automatically to show feedback
+            const overlay = document.getElementById('cart-overlay');
+            if (overlay.classList.contains('hidden')) {
+                toggleCart();
+            }
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            const totalEl = document.getElementById('cart-total');
+            const badge = document.getElementById('cart-badge');
+            
+            let total = 0;
+            let count = 0;
+            container.innerHTML = '';
+
+            if (cart.length === 0) {
+                container.innerHTML = `<p class="text-gray-500 text-sm text-center mt-10">Your shopping bag is empty.</p>`;
+            } else {
+                cart.forEach((item, index) => {
+                    total += item.price * item.qty;
+                    count += item.qty;
+                    container.innerHTML += `
+                        <div class="flex gap-4 fade-in items-center">
+                            <img src="${item.img}" class="w-16 h-20 object-cover rounded border border-white/10">
+                            <div class="flex-1">
+                                <h4 class="text-white text-sm font-medium line-clamp-1">${item.name}</h4>
+                                <p class="text-xs text-gray-400 mt-1">Size: <span class="text-gold font-bold">${item.size}</span></p>
+                                <div class="flex justify-between items-center mt-2">
+                                    <span class="text-gold font-serif text-sm">₵ ${item.price}</span>
+                                    <div class="text-xs text-gray-400 border border-white/20 rounded px-2 py-1">Qty: ${item.qty}</div>
+                                </div>
+                            </div>
+                            <button onclick="removeFromCart(${index})" class="text-gray-500 hover:text-red-500 p-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </div>
+                    `;
+                });
+            }
+
+            totalEl.innerText = `₵ ${total}`;
+            badge.innerText = count;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function toggleCart() {
+            const overlay = document.getElementById('cart-overlay');
+            const panel = document.getElementById('cart-panel');
+            
+            if (overlay.classList.contains('hidden')) {
+                overlay.classList.remove('hidden');
+                // Small delay to allow display block to apply before animating opacity
+                setTimeout(() => {
+                    overlay.classList.remove('opacity-0');
+                    panel.classList.remove('translate-x-full');
+                }, 10);
+            } else {
+                overlay.classList.add('opacity-0');
+                panel.classList.add('translate-x-full');
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        // Format WhatsApp Message
+        function checkoutToWhatsApp() {
+            if (cart.length === 0) {
+                alert("Your bag is empty.");
+                return;
+            }
+
+            let message = "Hello Alpha Vogue! 🦅\n\nI would like to place an order for:\n\n";
+            let grandTotal = 0;
+
+            cart.forEach(item => {
+                const subtotal = item.price * item.qty;
+                message += `▪️ ${item.qty}x ${item.name}\n   Size: *${item.size}* \n   Price: ₵${subtotal}\n\n`;
+                grandTotal += subtotal;
+            });
+
+            message += `====================\n💵 *GRAND TOTAL: ₵ ${grandTotal}*\n====================\n\nPlease let me know the payment details.`;
+            
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`, '_blank');
+        }
+
+        // Initialize
+        renderProducts();
+    </script>
+</body>
+</html>
